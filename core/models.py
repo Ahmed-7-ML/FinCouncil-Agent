@@ -1,5 +1,6 @@
-# Imports
-
+"""
+! The Way of Communication between agents and between user and agents
+"""
 from typing import Literal
 from pydantic import BaseModel, Field
 
