@@ -50,7 +50,7 @@ def check_policy(topic: str) -> str:
     return search_policies_text(topic)
 
 @tool
-def calculate_financilas(
+def calculate_financials(
     amount: float,
     expected_annual_benefit: float,
     project_years: int,
