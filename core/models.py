@@ -1,0 +1,54 @@
+# Imports
+
+from typing import Literal
+from pydantic import BaseModel, Field
+
+class ProposalInput(BaseModel):
+    """
+    > Input descriping the business, vendor or proposal for the ai council
+    """
+    title: str = Field(..., description='Short title for proposal')
+    department: str = Field(..., description='Department submitting proposal')
+    vendor: str = Field(..., description='Vendor submitting proposal')
+    amount: float = Field(..., gt=0, description='Amount requested for proposal')
+    expected_annual_benefit: float = Field(..., gt=0, description='Expected annual benefit of proposal')
+    description: str = Field(..., description='Description of proposal')
+
+class FinancialMetrics(BaseModel):
+    """
+    > Deterministic financial calculation output produced by python tools
+    """
+    total_cost: float = Field(..., gt=0, description='Total cost of proposal')
+    total_benefit: float = Field(..., gt=0, description='Total benefit of proposal')
+    net_benefit: float = Field(..., gt=0, description='Net benefit of proposal')
+    roi: float = Field(..., gt=0, description='Return on investment of proposal')
+    payback_months: float = Field(..., gt=0, description='Payback period in months of proposal')
+    npv: float = Field(..., gt=0, description='Net present value of proposal')
+
+class DecisionMemo(BaseModel):
+    """
+    > Structured decision memo output
+    """
+    decision: Literal['approve', 'reject'] = Field(..., description='Decision of proposal')
+    risk_level: Literal['low', 'medium', 'high'] = Field(..., description='Risk level of proposal')
+    doa_tier: Literal['1', '2', '3'] = Field(..., description='Delegation of authority tier of proposal')
+    need_human_review: bool = Field(..., description='Whether propsal needs human review')
+    executive_summary: str = Field(..., description='Executive summary of proposal')
+    recommended_action: str = Field(..., description='Recommendation of proposal')
+
+class AgentStepTrace(BaseModel):
+    """
+    > Human-readable log entry of one agent tool for ui and cli display
+    """
+    speaker: str = Field(..., description='Speaker of agent step trace')
+    step_type: Literal['tool', 'resoning'] = Field(..., description='Step type of agent step trace')
+    content: str = Field(..., description='Content of agent step trace')
+
+class CouncilResult(BaseModel):
+    """
+    > Complete output returned by ai council for a proposal
+    """
+    proposal: ProposalInput
+    memo: DecisionMemo
+    trace: list[AgentStepTrace] = Field(default_factory=list)
+    run_id: str | None = None
