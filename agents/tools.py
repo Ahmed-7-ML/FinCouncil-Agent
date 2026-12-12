@@ -7,7 +7,7 @@ from pathlib import Path
 from langchain_core.tools import tool
 
 from core.rules import compute_financial_metrics, get_doa_tier, evaluate_signoff_requirement
-# from infra.config import get_settings
+from infra.config import get_settings
 
 MAX_WEB_SEARCH_CHARS = 1000
 
