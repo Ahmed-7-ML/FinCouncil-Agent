@@ -1,4 +1,4 @@
 notes.txt
 .venv
-env
+.env
 uv.lock
