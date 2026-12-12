@@ -1,0 +1,77 @@
+[
+    {
+        "id": "POL-001",
+        "topic": "Delegation of Authority",
+        "rule": "Investment approval must follow the approved financial authority limits.",
+        "clauses": [
+        "Proposals with a total value up to 25000 USD require approval from the Department Manager.",
+        "Proposals with a value above 25000 USD and up to 100000 USD require approval from the Financial Officer.",
+        "Proposals exceeding 100000 USD require approval from the Chief Executive Officer.",
+        "No employee may approve a proposal above their assigned financial authority limit.",
+        "All approval decisions must be documented and retained for audit purposes."
+        ]
+    },
+    {
+        "id": "POL-002",
+        "topic": "Financial Evaluation",
+        "rule": "All investment proposals must pass a financial feasibility assessment.",
+        "clauses": [
+        "Every proposal must include its initial investment cost and expected annual financial benefit.",
+        "The financial evaluation must calculate Net Present Value (NPV), Return on Investment (ROI), and Payback Period.",
+        "The default discount rate for this demonstration is 10 percent.",
+        "A proposal with a negative or zero NPV must not receive automatic approval.",
+        "The minimum acceptable ROI for this demonstration is 20 percent.",
+        "The target payback period for this demonstration must not exceed 24 months."
+        ]
+    },
+    {
+        "id": "POL-003",
+        "topic": "Vendor Due Diligence",
+        "rule": "All vendors must undergo due diligence before a contract is approved.",
+        "clauses": [
+        "The requesting department must verify the vendor's legal identity and business registration.",
+        "The vendor's reputation and relevant market experience must be reviewed.",
+        "The organization must evaluate the vendor's financial stability when relevant.",
+        "Potential conflicts of interest must be disclosed before approval.",
+        "Insufficient vendor information must be treated as an unresolved risk.",
+        "Vendor due diligence findings must be documented."
+        ]
+    },
+    {
+        "id": "POL-004",
+        "topic": "Regulatory Compliance and Data Protection",
+        "rule": "All proposed investments must comply with applicable laws, regulations, and internal data protection requirements.",
+        "clauses": [
+        "Projects processing personal or confidential data must undergo a privacy and security assessment.",
+        "Vendors handling organizational data must meet the organization's security requirements.",
+        "Applicable regulatory obligations must be identified before contract execution.",
+        "Any unresolved legal or regulatory concern must be escalated to the appropriate compliance or legal team.",
+        "Compliance approval must be documented when required."
+        ]
+    },
+    {
+        "id": "POL-005",
+        "topic": "Procurement and Contract Management",
+        "rule": "Procurement activities must be transparent, documented, and aligned with organizational requirements.",
+        "clauses": [
+        "The requesting department must provide a clear business justification.",
+        "Competitive vendor quotations should be obtained when applicable.",
+        "The proposed price must be evaluated against available market information.",
+        "Contract scope, payment terms, delivery expectations, and service levels must be reviewed.",
+        "Any material contract risk must be documented before final approval.",
+        "Purchase commitments must not be made before the required approvals are obtained."
+        ]
+    },
+    {
+        "id": "POL-006",
+        "topic": "Human Review and Risk Escalation",
+        "rule": "High-risk and exceptional investment proposals require additional human review.",
+        "clauses": [
+        "Proposals exceeding the assigned approval authority must be escalated to the appropriate approver.",
+        "High-risk proposals require human review before a final decision.",
+        "Proposals with unresolved compliance findings must not receive automatic approval.",
+        "AI-generated recommendations are advisory and do not replace authorized human approval.",
+        "All final decisions must be recorded by an authorized employee."
+        ]
+    }
+]

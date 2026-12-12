@@ -1,0 +1,38 @@
+[
+    {
+        "title": "Cloud Infrastructure Investment",
+        "department": "IT",
+        "vendor": "CloudTech Solutions",
+        "amount": 20000,
+        "expected_annual_benefit": 15000,
+        "description": "Investment in cloud infrastructure to improve system reliability, scalability, and operational efficiency.",
+        "project_years": 3
+    },
+    {
+        "title": "Enterprise ERP Implementation",
+        "department": "Operations",
+        "vendor": "Enterprise Systems Ltd",
+        "amount": 150000,
+        "expected_annual_benefit": 65000,
+        "description": "Implementation of an enterprise resource planning platform to integrate finance, procurement, inventory, and operational workflows.",
+        "project_years": 5
+    },
+    {
+        "title": "Marketing Automation Platform",
+        "department": "Marketing",
+        "vendor": "MarketFlow Inc",
+        "amount": 30000,
+        "expected_annual_benefit": 10000,
+        "description": "Purchase of a marketing automation platform to improve campaign management, customer segmentation, and lead conversion.",
+        "project_years": 3
+    },
+    {
+        "title": "Customer Data Analytics Platform",
+        "department": "Data and Analytics",
+        "vendor": "DataVision Technologies",
+        "amount": 85000,
+        "expected_annual_benefit": 45000,
+        "description": "Deployment of a customer analytics platform that processes customer information to improve business intelligence and decision making.",
+        "project_years": 4
+    }
+]
