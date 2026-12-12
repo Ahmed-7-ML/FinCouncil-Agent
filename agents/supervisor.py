@@ -101,7 +101,14 @@ def _synthesize_memo(
     """
     Extract a structured DecisionMemo and apply deterministic core results
     """
-    doa_tier = get_doa_tier(proposal.amount)
+    doa_tier_label = get_doa_tier(proposal.amount)
+    if doa_tier_label.startswith("tier 1"):
+        doa_tier = "1"
+    elif doa_tier_label.startswith("tier 2"):
+        doa_tier = "2"
+    else:
+        doa_tier = "3"
+    
     final_text = str(messages[-1].content).strip() if messages else "No Committee output."
     
     try:
@@ -112,18 +119,18 @@ def _synthesize_memo(
                     content=(
                         "Convert this Fincouncil committee review into the required structured memo.\n\n"
                         f"Proposal: {proposal.title} (${proposal.amount:,.2f})\n\n"
-                        f"Committee output: \n{final_text}"
+                        f"Committee output:\n{final_text}"
                     )
                 )
             ]
         )
         
         decision = (
-            draft.decision.upper()
+            str(draft.decision).upper()
             if draft.decision in {"APPROVE", "APPROVE_WITH_CONDITIONS", "REJECT", "ESCALATE"}
             else "ESCALATE"
         )
-        risk_level = draft.risk_level if draft.risk_level in {"LOW", "MEDIUM", "HIGH"} else "MEDIUM"
+        risk_level = str(draft.risk_level).upper() if draft.risk_level in {"LOW", "MEDIUM", "HIGH"} else "MEDIUM"
         summary = draft.executive_summary
         compliance_findings = draft.compliance_findings
         financial_findings = draft.financial_findings
@@ -143,8 +150,8 @@ def _synthesize_memo(
 
     signoff_reason, needs_signoff = evaluate_signoff_requirement(
         amount=proposal.amount,
-        decision=decision,
-        risk_level=risk_level
+        decision=decision.lower(),
+        risk_level=risk_level.lower()
     )
     
     return DecisionMemo(
@@ -157,7 +164,7 @@ def _synthesize_memo(
         compliance_findings=compliance_findings,
         financial_findings=financial_findings,
         market_findings=market_findings,
-        recommended_action=recommended_actions,
+        recommended_action="; ".join(recommended_actions)
     )
 
 def run_council(
