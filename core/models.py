@@ -14,6 +14,7 @@ class ProposalInput(BaseModel):
     amount: float = Field(..., gt=0, description='Amount requested for proposal')
     expected_annual_benefit: float = Field(..., gt=0, description='Expected annual benefit of proposal')
     description: str = Field(..., description='Description of proposal')
+    project_years: int = Field(..., gt=0, description='Number of years for project hoizon')
 
 class FinancialMetrics(BaseModel):
     """
@@ -42,7 +43,7 @@ class AgentStepTrace(BaseModel):
     > Human-readable log entry of one agent tool for ui and cli display
     """
     speaker: str = Field(..., description='Speaker of agent step trace')
-    step_type: Literal['tool', 'resoning'] = Field(..., description='Step type of agent step trace')
+    step_type: Literal['tool_call', 'resoning'] = Field(..., description='Step type of agent step trace')
     content: str = Field(..., description='Content of agent step trace')
 
 class CouncilResult(BaseModel):

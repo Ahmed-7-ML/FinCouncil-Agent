@@ -8,5 +8,6 @@ dependencies = [
     "ddgs>=9.16.1",
     "langchain>=1.6.0",
     "langchain-core>=1.9.4",
+    "langgraph-supervisor>=0.0.31",
     "pydantic>=2.14.4",
 ]
