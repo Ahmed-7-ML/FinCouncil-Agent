@@ -141,3 +141,5 @@ def _synthesize_memo(
         recommended_action=recommended_actions,
     )
 
+def run_council(proposal: ProposalInput):
+    ...
