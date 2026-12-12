@@ -10,7 +10,6 @@ DEFAULT_DISCOUNT_RATE = 0.10
 MAX_PAYBACK_MONTHS = 24.0
 MIN_ROI_PERCENT = 20.0
 
-
 def get_doa_tier(amount: float) -> str:
     """
     Returns the corporate delegation of authority approval tier
@@ -19,9 +18,7 @@ def get_doa_tier(amount: float) -> str:
         return "tier 1 - department manager"
     elif amount <= DOA_CFO_THRESHOLD:
         return "tier 2 - financial officier"
-    else:
-        return "tier 3 - chief executive officier, investment committe"
-
+    return "tier 3 - chief executive officier, investment committe"
 
 def compute_financial_metrics(
     amount: float,
@@ -36,13 +33,12 @@ def compute_financial_metrics(
     net_benefit = total_benefit - amount
     roi = (net_benefit / amount) * 100
 
-    if expected_annual_benefit > 0:
-        payback_months = amount / (expected_annual_benefit * 12)
-    else:
-        payback_months = None
+    payback_months = (amount / expected_annual_benefit) * 12 if expected_annual_benefit > 0 else None
 
-    npv = -amount + sum(expected_annual_benefit / ((1 + discount_rate) ** year)
-                        for year in range(1, project_years + 1))
+    npv = -amount + sum(
+        expected_annual_benefit / ((1 + discount_rate) ** year)
+        for year in range(1, project_years + 1)
+    )
 
     return {
         'total_cost': amount,
@@ -53,7 +49,6 @@ def compute_financial_metrics(
         'npv': npv
     }
 
-
 def evaluate_signoff_requirement(
     amount: float,
     decision: str,
@@ -62,16 +57,20 @@ def evaluate_signoff_requirement(
     """
     Determine deterministic signoff requirement based on amount, decision and risk level
     """
-    reason: list[str] = []
+    reasons: list[str] = []
     if amount > DOA_CFO_THRESHOLD:
-        reason.append("amount exceeds CFO threshold")
+        reasons.append("Amount exceeds CFO approval threshold.")
 
-    if risk_level == "high":
-        reason.append("risk level assessed as high")
+    if risk_level == "HIGH":
+        reasons.append("Risk level is HIGH.")
 
-    if decision in ["reject", "escalate"]:
-        reason.append(f"decision: {decision}")
+    if decision.upper() in {"REJECT", "ESCALATE"}:
+        reasons.append(f"Decision is {decision.upper()}.")
 
-    if not reason:
-        return "within policy bounds; standard manager approval applies", False
-    return " ; ".join(reason), True
+    if not reasons:
+        return (
+            "Within policy bounds; standard manager approval applies.",
+            False,
+        )
+
+    return "; ".join(reasons), True

@@ -11,7 +11,7 @@ from pydantic import Field, BaseModel
 from agents.prompts import SUPERVISOR_SYSTEM_PROMPT
 from agents.workers import create_workers
 from core.models import AgentStepTrace, CouncilResult, DecisionMemo, ProposalInput
-from core.rules import evaluate_signoff_requirement, get_doa_tier
+from core.rules import evaluate_signoff_requirement, get_doa_tier, compute_financial_metrics
 from infra.config import get_settings
 from infra.llm import get_groq_llm
 
@@ -48,14 +48,17 @@ def format_proposal_prompt(proposal: ProposalInput) -> str:
     Format a proposal input into a clear prompt for the supervisor.
     """
     return (
-        "Review this proposal:\n"
-        f"- Title: {proposal.title}\n"
-        f"- Department: {proposal.department}\n"
-        f"- Vendor: {proposal.vendor}\n"
-        f"- Cost (USD): ${proposal.amount:,.2f}\n"
-        f"- Expected Annual Benefit (USD): ${proposal.expected_annual_benefit:,.2f}\n"
-        f"- Project Horizon: {proposal.project_years} years\n"
-        f"- Details: {proposal.description}"
+        "Review the following financial proposal.\n\n"
+        f"Title: {proposal.title}\n"
+        f"Department: {proposal.department}\n"
+        f"Vendor: {proposal.vendor}\n"
+        f"Investment Amount: ${proposal.amount:,.2f}\n"
+        f"Expected Annual Benefit: "
+        f"${proposal.expected_annual_benefit:,.2f}\n"
+        f"Project Horizon: {proposal.project_years} years\n"
+        f"Description: {proposal.description}\n\n"
+        "Each specialist must perform their assigned analysis. "
+        "Report evidence, findings, risks and recommendations."
     )
 
 def extract_trace(messages: list[BaseMessage]) -> list[AgentStepTrace]:
@@ -69,10 +72,25 @@ def extract_trace(messages: list[BaseMessage]) -> list[AgentStepTrace]:
         tool_calls = getattr(msg, 'tool_calls', None) or []
         
         if tool_calls:
-            calls_desc = ", ".join(f"{tc['name']} ({tc.get('args', {})})" for tc in tool_calls)
-            trace.append(AgentStepTrace(speaker=speaker, step_type='tool_call', content=calls_desc))
-        elif content:
-            trace.append(AgentStepTrace(speaker=speaker, step_type='resoning', content=content))
+            calls_desc = ", ".join(
+                f"{tc['name']} ({tc.get('args', {})})"
+                for tc in tool_calls
+            )
+            trace.append(
+                AgentStepTrace(
+                    speaker=speaker,
+                    step_type='tool_call',
+                    content=calls_desc
+                )
+            )
+        if content:
+            trace.append(
+                AgentStepTrace(
+                    speaker=speaker,
+                    step_type='resoning',
+                    content=content
+                )
+            )
     return trace
 
 def _synthesize_memo(
@@ -101,7 +119,7 @@ def _synthesize_memo(
         )
         
         decision = (
-            draft.decision
+            draft.decision.upper()
             if draft.decision in {"APPROVE", "APPROVE_WITH_CONDITIONS", "REJECT", "ESCALATE"}
             else "ESCALATE"
         )
@@ -122,7 +140,8 @@ def _synthesize_memo(
         market_findings = []
         recommended_actions = ["Review detailed agent trace before final sign-off."]
 
-    needs_signoff, signoff_reason = evaluate_signoff_requirement(
+
+    signoff_reason, needs_signoff = evaluate_signoff_requirement(
         amount=proposal.amount,
         decision=decision,
         risk_level=risk_level
@@ -141,5 +160,76 @@ def _synthesize_memo(
         recommended_action=recommended_actions,
     )
 
-def run_council(proposal: ProposalInput):
-    ...
+def run_council(
+    proposal: ProposalInput,
+    llm: BaseChatModel | None = None
+) -> CouncilResult:
+    """
+    Execute the complete FinCouncil workflow.
+
+    1. Initialize the LLM.
+    2. Build the supervisor graph.
+    3. Execute specialist agents.
+    4. Extract the execution trace.
+    5. Calculate deterministic financial metrics.
+    6. Generate the final decision memo.
+    7. Return the complete council result.
+    """
+    # 1. Initialize LLM.
+    model = llm or get_groq_llm()
+
+    # 2. Calculate financial metrics independently.
+    financial_metrics = compute_financial_metrics(
+        amount=proposal.amount,
+        expected_annual_benefit=proposal.expected_annual_benefit,
+        project_years=proposal.project_years,
+    )
+
+    # 3. Build supervisor graph.
+    council_graph = build_council_graph(model)
+
+    # 4. Prepare proposal message.
+    proposal_message = HumanMessage(content=format_proposal_prompt(proposal))
+
+    # 5. Execute council.
+    result = council_graph.invoke(
+        {
+            "messages": [proposal_message]
+        }
+    )
+
+    # 6. Extract messages.
+    messages = result.get("messages", [])
+
+    if not messages:
+        raise RuntimeError(
+            "FinCouncil execution completed without returning messages."
+        )
+
+    # 7. Extract trace.
+    trace = extract_trace(messages)
+
+    # 8. Get final committee output.
+    final_message = messages[-1]
+
+    final_text = str(final_message.content).strip()
+
+    if not final_text:
+        raise RuntimeError(
+            "Supervisor did not produce a final committee response."
+        )
+
+    # 9. Synthesize final memo.
+    memo = _synthesize_memo(
+        llm=model,
+        proposal=proposal,
+        messages=final_message
+    )
+
+    # 10. Return complete result.
+    return CouncilResult(
+        proposal=proposal,
+        memo=memo,
+        trace=trace,
+        run_id=str(uuid.uuid4()),
+    )

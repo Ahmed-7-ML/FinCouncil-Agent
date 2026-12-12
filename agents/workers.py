@@ -15,21 +15,21 @@ def create_workers(llm: BaseChatModel) -> list:
     compliance_auditor = create_agent(
         model=llm,
         tools=[check_policy],
-        name='Compliance Auditor',
+        name='compliance_auditor',
         system_prompt=COMPLIANCE_AUDITOR_SYSTEM_PROMPT
     )
     
     quant_analyst = create_agent(
         model=llm,
         tools=[calculate_financials],
-        name='Quantitative Analyst',
+        name='quant_analyst',
         system_prompt=QUANT_ANALYST_SYSTEM_PROMPT
     )
     
     market_researcher = create_agent(
         model=llm,
         tools=[search_web],
-        name='Market Researcher',
+        name='market_researcher',
         system_prompt=MARKET_RESEARCHER_SYSTEM_PROMPT
     )
     

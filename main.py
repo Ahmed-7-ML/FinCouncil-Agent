@@ -35,7 +35,7 @@ def main() -> None:
     
     print("=== DECISION MEMO ===")
     print(result.memo.model_dump_json(indent=2))
-    print(f"\n:angSmith Project: {settings.langsmith_project} | Run ID:{result.run_id}")
+    print(f"\nLangSmith Project: {settings.langsmith_project} | Run ID:{result.run_id}")
 
 if __name__ == "__main__":
     main()
